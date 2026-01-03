@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>깃허브 자동 업로드 - 좋은날금박</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background: #707f7a;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(200, 222, 186, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 10px solid #294731;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5A8348 0%, #6b9b57 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border: 3px solid #478358;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .section h3 {
+            color: #294731;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            color: #3d6847;
+            font-size: 14px;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2.5px solid #478358;
+            border-radius: 10px;
+            font-size: 28px;
+            transition: all 0.3s;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background-color: #fff;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #5A8348;
+            box-shadow: 0 0 0 3px rgba(90, 131, 72, 0.1);
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+
+        .btn-main {
+            background: #5A8348;
+            color: white;
+            width: 100%;
+            font-size: 16px;
+            padding: 16px;
+        }
+
+        .btn-main:hover {
+            background: #6b9b57;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(90, 131, 72, 0.3);
+        }
+
+        .btn-copy {
+            background: white;
+            color: #5A8348;
+            border: 2.5px solid #5A8348;
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .btn-copy:hover {
+            background: #5A8348;
+            color: white;
+        }
+
+        .command-output {
+            background: #2d3e34;
+            color: #e8f0ec;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            position: relative;
+            line-height: 1.8;
+        }
+
+        .command-output pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-all-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #5A8348;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .copy-all-btn:hover {
+            background: #6b9b57;
+        }
+
+        .info-box {
+            background: rgba(200, 222, 186, 0.5);
+            border-left: 4px solid #5A8348;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #294731;
+        }
+
+        .warning-box {
+            background: #fff9e6;
+            border-left: 4px solid #f0ad4e;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background: #d0d8d4;
+            z-index: -1;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: #d0d8d4;
+            color: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .step.active .step-number {
+            background: #5A8348;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #707f7a;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, rgba(200, 222, 186, 0.8) 0%, rgba(200, 222, 186, 0.6) 100%);
+            border: 3px solid #478358;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .command-line {
+            background: rgba(255,255,255,0.5);
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .command-num {
+            background: #5A8348;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #5A8348;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            background: #478358;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        .quick-settings {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2.5px solid #478358;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .quick-btn:hover {
+            border-color: #5A8348;
+            background: rgba(200, 222, 186, 0.5);
+        }
+
+        .quick-btn.selected {
+            border-color: #294731;
+            background: rgba(200, 222, 186, 0.8);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 깃허브 자동 업로드</h1>
+            <p>복잡한 Git 명령어를 자동으로 생성해드립니다</p>
+        </div>
+
+        <div class="content">
+            <!-- 진행 단계 표시 -->
+            <div class="step-indicator">
+                <div class="step active">
+                    <div class="step-number">1</div>
+                    <div class="step-label">정보입력</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-label">명령어생성</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-label">실행완료</div>
+                </div>
+            </div>
+
+            <!-- 빠른 설정 -->
+            <div class="section">
+                <h3>⚡ 빠른 설정</h3>
+                <div class="quick-settings">
+                    <div class="quick-btn selected" onclick="selectBranch('main')">
+                        <div style="font-weight: 700; font-size: 26px; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;">main 브랜치</div>
+                        <div style="font-size: 11px; color: #707f7a; margin-top: 4px; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;">2020년 이후</div>
+                    </div>
+                    <div class="quick-btn" onclick="selectBranch('master')">
+                        <div style="font-weight: 700; font-size: 26px; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;">master 브랜치</div>
+                        <div style="font-size: 11px; color: #707f7a; margin-top: 4px; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;">2020년 이전</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 프로젝트 정보 입력 -->
+            <div class="section">
+                <h3>📁 프로젝트 정보</h3>
+                
+                <div class="input-group">
+                    <label>프로젝트 폴더 경로</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="projectPath" 
+                               placeholder="C:\Users\YourName\my-project"
+                               oninput="updateCommands()"
+                               style="flex: 1;">
+                        <button class="btn-copy" onclick="browseFolder('projectPath')" style="white-space: nowrap;">📁 찾기</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>깃허브 사용자명</label>
+                    <input type="text" id="githubUsername" 
+                           value="sinseungan61"
+                           placeholder="sinseungan61"
+                           oninput="updateCommands()">
+                </div>
+
+                <div class="input-group">
+                    <label>저장소 이름 (프로젝트명)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="repoName" 
+                               placeholder="my-awesome-project"
+                               oninput="updateCommands()"
+                               style="flex: 1;">
+                        <button class="btn-copy" onclick="browseFolder('repoName')" style="white-space: nowrap;">📁 찾기</button>
+                    </div>
+                    <div style="font-size: 12px; color: #707f7a; margin-top: 5px;">
+                        💡 경로에서 프로젝트명을 자동으로 가져옵니다
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>첫 커밋 메시지</label>
+                    <input type="text" id="commitMessage" 
+                           value="첫 커밋: 프로젝트 초기 파일 업로드"
+                           oninput="updateCommands()">
+                </div>
+
+                <div class="info-box">
+                    💡 <strong>저장소 URL:</strong> <span id="repoUrlDisplay">정보를 입력하면 자동으로 생성됩니다</span>
+                </div>
+            </div>
+
+            <!-- 명령어 생성 버튼 -->
+            <button class="btn btn-main" onclick="generateCommands()">
+                ✨ 명령어 자동 생성
+            </button>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-main" onclick="downloadBatchFile()" style="background: #6b9b57;">
+                    💾 BAT 파일 다운로드 (프로젝트 폴더에 저장)
+                </button>
+            </div>
+            
+            <div class="info-box" style="margin-top: 15px;">
+                💡 <strong>사용 팁:</strong><br>
+                1. BAT 파일을 다운로드하여 <strong>프로젝트 폴더에 저장</strong>하세요<br>
+                2. 다음부터는 그냥 <strong>BAT 파일만 더블클릭</strong>하면 자동 업로드!<br>
+                3. 다른 프로젝트에서도 BAT 파일을 복사해서 사용 가능합니다
+            </div>
+            
+            <div class="warning-box" style="margin-top: 15px;">
+                ⚠️ <strong>Windows 보안 경고 대처법:</strong><br>
+                BAT 파일 실행 시 "파일을 복사할 수 없음" 경고가 나오면:<br>
+                <strong>1) "추가 정보" → "실행" 클릭</strong><br>
+                <strong>2) 또는 우클릭 → "편집"으로 내용 확인 후 실행</strong><br>
+                💡 안전한 파일입니다. Git 명령어만 실행됩니다.
+            </div>
+
+            <!-- 생성된 명령어 표시 -->
+            <div id="resultSection" class="hidden">
+                <div class="result-section">
+                    <h3 style="margin-bottom: 20px; color: #294731;">📋 생성된 명령어</h3>
+                    
+                    <div class="warning-box">
+                        <strong>⚠️ 사용 방법</strong><br>
+                        1. 아래 명령어를 순서대로 복사하세요<br>
+                        2. 터미널(또는 Git Bash)을 열고 붙여넣기 하세요<br>
+                        3. Enter를 눌러 실행하세요
+                    </div>
+
+                    <div class="command-output">
+                        <button class="copy-all-btn" onclick="copyAllCommands()">📋 전체 복사</button>
+                        <pre id="commandOutput"></pre>
+                    </div>
+
+                    <!-- 단계별 복사 -->
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #294731; margin-bottom: 10px; font-size: 15px;">단계별 복사</h4>
+                        <div id="stepByStepCommands"></div>
+                    </div>
+
+                    <div class="info-box" style="margin-top: 20px;">
+                        ✅ <strong>업로드 완료 후:</strong> 
+                        <a href="#" id="githubLink" target="_blank" style="color: #5A8348; font-weight: 600;">
+                            깃허브에서 확인하기 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 추가 도움말 -->
+            <div class="section" style="margin-top: 30px;">
+                <h3>💡 알아두면 좋아요</h3>
+                <div style="font-size: 14px; line-height: 1.8; color: #555;">
+                    <p style="margin-bottom: 10px;"><strong>깃허브 저장소가 없다면?</strong></p>
+                    <p style="margin-bottom: 15px;">1. <a href="https://github.com/new" target="_blank" style="color: #5A8348; font-weight: 600;">github.com/new</a>에서 새 저장소 생성</p>
+                    
+                    <p style="margin-bottom: 10px;"><strong>Git이 설치되지 않았다면?</strong></p>
+                    <p style="margin-bottom: 15px;">2. <a href="https://git-scm.com/downloads" target="_blank" style="color: #5A8348; font-weight: 600;">git-scm.com</a>에서 Git 다운로드</p>
+                    
+                    <p style="margin-bottom: 10px;"><strong>이미 Git 저장소가 있다면?</strong></p>
+                    <p>3. <code style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;">git init</code> 명령어는 건너뛰세요</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2025 좋은날금박 | 개발도구 시리즈
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let selectedBranch = 'main';
+
+        function browseFolder(inputId) {
+            // HTML5 파일 선택 다이얼로그 생성
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.webkitdirectory = true; // 폴더 선택 가능
+            input.directory = true;
+            
+            input.onchange = function(e) {
+                const files = e.target.files;
+                if (files.length > 0) {
+                    // 선택된 폴더의 전체 경로 추출
+                    const path = files[0].webkitRelativePath || files[0].path;
+                    const folderPath = path.substring(0, path.lastIndexOf('/'));
+                    
+                    // Windows 경로 형식으로 변환 (필요한 경우)
+                    let fullPath = folderPath;
+                    
+                    // 크롬/엣지에서는 webkitRelativePath만 제공되므로 폴더명만 추출
+                    const folderName = folderPath.split('/')[0] || folderPath;
+                    
+                    if (inputId === 'projectPath') {
+                        // 실제 전체 경로를 얻을 수 없으므로 폴더명만 표시
+                        document.getElementById(inputId).value = folderName;
+                        showToast('💡 폴더를 선택했습니다. 전체 경로를 직접 입력해주세요.', 'info');
+                        
+                        // 폴더명을 저장소 이름에 자동 입력
+                        if (!document.getElementById('repoName').value) {
+                            document.getElementById('repoName').value = folderName;
+                        }
+                    } else if (inputId === 'repoName') {
+                        // 저장소 이름은 폴더명만 사용
+                        document.getElementById(inputId).value = folderName;
+                    }
+                    
+                    updateCommands();
+                }
+            };
+            
+            input.click();
+        }
+
+        function selectBranch(branch) {
+            selectedBranch = branch;
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.quick-btn').classList.add('selected');
+            updateCommands();
+        }
+
+        function updateCommands() {
+            const username = document.getElementById('githubUsername').value;
+            const repoName = document.getElementById('repoName').value;
+            const projectPath = document.getElementById('projectPath').value;
+            
+            // 프로젝트 경로에서 프로젝트명 자동 추출
+            if (projectPath && !repoName) {
+                const pathParts = projectPath.replace(/\\/g, '/').split('/');
+                const folderName = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+                if (folderName) {
+                    document.getElementById('repoName').value = folderName;
+                }
+            }
+            
+            const finalRepoName = document.getElementById('repoName').value;
+            
+            if (username && finalRepoName) {
+                const url = `https://github.com/${username}/${finalRepoName}`;
+                document.getElementById('repoUrlDisplay').innerHTML = 
+                    `<a href="${url}" target="_blank" style="color: #5A8348; font-weight: 700; text-decoration: underline;">${url}.git</a>`;
+            }
+        }
+
+        function generateCommands() {
+            const projectPath = document.getElementById('projectPath').value.trim();
+            const username = document.getElementById('githubUsername').value.trim();
+            const repoName = document.getElementById('repoName').value.trim();
+            const commitMessage = document.getElementById('commitMessage').value.trim();
+
+            // 유효성 검사
+            if (!projectPath) {
+                showToast('❌ 프로젝트 폴더 경로를 입력해주세요', 'error');
+                return;
+            }
+            if (!username) {
+                showToast('❌ 깃허브 사용자명을 입력해주세요', 'error');
+                return;
+            }
+            if (!repoName) {
+                showToast('❌ 저장소 이름을 입력해주세요', 'error');
+                return;
+            }
+
+            const repoUrl = `https://github.com/${username}/${repoName}.git`;
+            
+            // 명령어 생성
+            const commands = [
+                `cd "${projectPath}"`,
+                `git init`,
+                `git add .`,
+                `git commit -m "${commitMessage}"`,
+                `git remote add origin ${repoUrl}`,
+                `git push -u origin ${selectedBranch}`
+            ];
+
+            // 전체 명령어 표시
+            const commandOutput = document.getElementById('commandOutput');
+            commandOutput.textContent = commands.join('\n');
+
+            // 단계별 명령어 표시
+            const stepByStep = document.getElementById('stepByStepCommands');
+            const labels = [
+                '1️⃣ 프로젝트 폴더로 이동',
+                '2️⃣ Git 초기화',
+                '3️⃣ 파일 스테이징',
+                '4️⃣ 첫 커밋 생성',
+                '5️⃣ 원격 저장소 연결',
+                '6️⃣ 깃허브에 업로드'
+            ];
+
+            stepByStep.innerHTML = commands.map((cmd, idx) => `
+                <div class="command-line">
+                    <span>
+                        <span class="command-num">${idx + 1}</span>
+                        <span style="color: #666; font-size: 12px; margin-right: 10px;">${labels[idx]}</span>
+                        <code>${cmd}</code>
+                    </span>
+                    <button class="btn-copy" onclick="copyCommand('${cmd.replace(/"/g, '&quot;')}')">복사</button>
+                </div>
+            `).join('');
+
+            // 깃허브 링크 설정
+            document.getElementById('githubLink').href = `https://github.com/${username}/${repoName}`;
+
+            // 결과 섹션 표시
+            document.getElementById('resultSection').classList.remove('hidden');
+            
+            // 단계 진행 표시
+            document.querySelectorAll('.step').forEach((step, idx) => {
+                if (idx <= 1) step.classList.add('active');
+            });
+
+            // 스크롤
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            showToast('✅ 명령어가 생성되었습니다!', 'success');
+        }
+
+        function copyCommand(cmd) {
+            const decodedCmd = cmd.replace(/&quot;/g, '"');
+            navigator.clipboard.writeText(decodedCmd).then(() => {
+                showToast('✅ 복사되었습니다!', 'success');
+            });
+        }
+
+        function copyAllCommands() {
+            const commands = document.getElementById('commandOutput').textContent;
+            navigator.clipboard.writeText(commands).then(() => {
+                showToast('✅ 전체 명령어가 복사되었습니다!', 'success');
+            });
+        }
+
+        function downloadBatchFile() {
+            const projectPath = document.getElementById('projectPath').value.trim();
+            const username = document.getElementById('githubUsername').value.trim();
+            const repoName = document.getElementById('repoName').value.trim();
+            const commitMessage = document.getElementById('commitMessage').value.trim();
+
+            // 유효성 검사
+            if (!projectPath) {
+                showToast('❌ 프로젝트 폴더 경로를 입력해주세요', 'error');
+                return;
+            }
+            if (!username) {
+                showToast('❌ 깃허브 사용자명을 입력해주세요', 'error');
+                return;
+            }
+            if (!repoName) {
+                showToast('❌ 저장소 이름을 입력해주세요', 'error');
+                return;
+            }
+
+            const repoUrl = `https://github.com/${username}/${repoName}.git`;
+            
+            // Windows BAT 파일 내용 생성
+            const batContent = `@echo off
+chcp 65001 >nul
+echo ========================================
+echo 깃허브 자동 업로드 시작
+echo ========================================
+echo.
+
+REM 현재 BAT 파일이 있는 폴더로 이동
+cd /d "%~dp0"
+echo ✅ 현재 폴더: %CD%
+echo.
+
+echo [1/5] Git 초기화 중...
+git init
+if errorlevel 1 (
+    echo ❌ Git 초기화 실패
+    pause
+    exit /b 1
+)
+echo ✅ Git 초기화 완료
+echo.
+
+echo [2/5] 파일 스테이징 중...
+git add .
+if errorlevel 1 (
+    echo ❌ 파일 스테이징 실패
+    pause
+    exit /b 1
+)
+echo ✅ 파일 스테이징 완료
+echo.
+
+echo [3/5] 커밋 생성 중...
+git commit -m "${commitMessage}"
+if errorlevel 1 (
+    echo ⚠️ 커밋할 변경사항이 없거나 이미 커밋되었습니다
+)
+echo ✅ 커밋 처리 완료
+echo.
+
+echo [4/5] 원격 저장소 연결 중...
+git remote remove origin 2>nul
+git remote add origin ${repoUrl}
+echo ✅ 원격 저장소 연결 완료
+echo.
+
+echo [5/5] 깃허브에 업로드 중...
+git push -u origin ${selectedBranch}
+if errorlevel 1 (
+    echo ❌ 업로드 실패
+    echo.
+    echo 가능한 원인:
+    echo - 깃허브 로그인이 필요합니다
+    echo - 저장소가 존재하지 않습니다: https://github.com/${username}/${repoName}
+    echo - 인터넷 연결을 확인하세요
+    echo.
+    echo 💡 저장소 만들기: https://github.com/new
+    pause
+    exit /b 1
+)
+
+echo.
+echo ========================================
+echo ✅ 깁허브 업로드 완료!
+echo ========================================
+echo.
+echo 저장소 확인: https://github.com/${username}/${repoName}
+echo.
+echo 💡 다음부터는 이 BAT 파일만 더블클릭하면 자동 업로드됩니다!
+echo.
+pause
+`;
+
+            // BAT 파일 다운로드
+            const blob = new Blob([batContent], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'github-upload.bat';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showToast('✅ BAT 파일이 다운로드되었습니다!', 'success');
+
+            // 안내 메시지 표시
+            setTimeout(() => {
+                alert('📝 사용 방법:\n\n✅ 한 번만 설정하면 됩니다!\n\n1. 다운로드된 "github-upload.bat"를 프로젝트 폴더에 저장\n2. BAT 파일을 더블클릭하면 자동 업로드!\n3. 다음부터는 그냥 더블클릭만 하면 끝!\n\n⚠️ Windows 보안 경고가 뜨면:\n- "추가 정보" 클릭 → "실행" 클릭\n- 또는 우클릭 → "편집"으로 내용 확인 후 실행\n\n💡 팁: 이 BAT 파일을 다른 프로젝트에 복사해서 사용해도 됩니다.');
+            }, 500);
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = '#dc3545';
+            } else if (type === 'info') {
+                toast.style.background = '#17a2b8';
+            } else {
+                toast.style.background = '#5A8348';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 엔터 키로 생성
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateCommands();
+            }
+        });
+
+        // 페이지 로드 시 기본값으로 URL 업데이트
+        window.addEventListener('load', function() {
+            updateCommands();
+        });
+    </script>
+</body>
+</html>
