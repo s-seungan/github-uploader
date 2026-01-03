@@ -28,7 +28,7 @@ echo OK: Git add complete
 echo.
 
 echo [3/5] Git commit...
-git commit -m "첫 커밋: 프로젝트 초기 파일 업로드"
+git commit -m "�?커밋: ?�로?�트 초기 ?�일 ?�로??
 if errorlevel 1 (
     echo WARNING: No changes to commit
 )
@@ -37,7 +37,7 @@ echo.
 
 echo [4/5] Git remote add...
 git remote remove origin 2>nul
-git remote add origin https://github.com/sinseungan61/github-uploader.git
+git remote add origin https://github.com/s-seungan/github-uploader.git
 echo OK: Git remote complete
 echo.
 
